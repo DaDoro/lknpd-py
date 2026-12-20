@@ -8,29 +8,27 @@
 
 ---
 
-## 1. Подключить как git-зависимость
+## 1. Установить из PyPI
 
-Библиотека не в PyPI. Всегда с тегом версии: без него сборка через полгода
-соберётся с другим кодом.
+Добавьте зависимость с ограничением мажорной/минорной версии:
 
-```
+```text
 # requirements.txt
-lknpd-py @ git+https://github.com/DaDoro/lknpd-py@v0.1.0
+lknpd-py>=0.1.1,<0.2
 ```
 
-**Docker:** в `python:*-slim` нет `git`, и установка молча падает на сборке.
-Добавьте его туда, где ставите системные пакеты:
+Или через pip:
 
-```dockerfile
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc git \
-    && rm -rf /var/lib/apt/lists/*
+```bash
+pip install lknpd-py
 ```
 
-Репозиторий публичный, поэтому авторизация не нужна: ни токенов, ни deploy-ключей
-в образе. Если однажды сделаете его приватным — не вписывайте PAT в
-`requirements.txt` и не копируйте ключ в образ (останется в слое навсегда);
-пробрасывайте deploy-ключ на время сборки через `RUN --mount=type=ssh`.
+При необходимости можно зафиксировать конкретный тег из GitHub (тогда в Docker
+`python:*-slim` понадобится пакет `git`):
+
+```text
+lknpd-py @ git+https://github.com/DaDoro/lknpd-py@v0.1.1
+```
 
 Отдельно `httpx` и `pydantic` прописывать не нужно — подтянутся сами.
 Требуется Python 3.11+.

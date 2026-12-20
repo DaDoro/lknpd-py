@@ -73,7 +73,7 @@ from lknpd.transport.storage import (
     TokenStorage,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # Список сгруппирован по назначению, а не по алфавиту: так публичный API
 # читается как оглавление библиотеки.

@@ -1,23 +1,40 @@
 # lknpd-py
 
-Асинхронный Python-клиент неофициального API ФНС «Мой налог» ([lknpd.nalog.ru](https://lknpd.nalog.ru)):
-регистрация доходов самозанятого, аннулирование чеков, налоги, счета на оплату.
+[![PyPI](https://img.shields.io/pypi/v/lknpd-py)](https://pypi.org/project/lknpd-py/)
+[![Python](https://img.shields.io/pypi/pyversions/lknpd-py)](https://pypi.org/project/lknpd-py/)
+[![CI](https://github.com/DaDoro/lknpd-py/actions/workflows/ci.yml/badge.svg)](https://github.com/DaDoro/lknpd-py/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/DaDoro/lknpd-py/blob/main/LICENSE)
+[![mypy strict](https://img.shields.io/badge/mypy-strict-blue.svg)](https://github.com/DaDoro/lknpd-py)
+
+Асинхронный Python-клиент неофициального **API ФНС «Мой налог»** ([lknpd.nalog.ru](https://lknpd.nalog.ru))
+для автоматизации чеков самозанятых (НПД): регистрация доходов, аннулирование чеков,
+проверка налогов и лимита, выставление счетов на оплату. Подходит для Telegram-ботов,
+интернет-магазинов, CRM и фоновых скриптов.
 
 > **Дисклеймер.** Библиотека неофициальная. API ФНС публично не документирован и
 > может измениться без предупреждения. Вы отвечаете за корректность отправляемой
 > в налоговую отчётности.
 
-**Требования:** Python 3.11+
+**Требования:** Python 3.11+ · `httpx` · `pydantic` v2
 
 ---
 
 ## Установка
 
-Библиотеки нет в PyPI — ставится из репозитория. Всегда указывайте тег версии,
-иначе сборка через полгода соберётся с другим кодом:
+```bash
+pip install lknpd-py
+```
+
+Для закрепления минорной версии в `requirements.txt` или `pyproject.toml`:
+
+```text
+lknpd-py>=0.1.1,<0.2
+```
+
+Установка конкретной версии из GitHub:
 
 ```bash
-pip install "lknpd-py @ git+https://github.com/DaDoro/lknpd-py@v0.1.0"
+pip install "lknpd-py @ git+https://github.com/DaDoro/lknpd-py@v0.1.1"
 ```
 
 Для разработки самой библиотеки:
@@ -27,6 +44,14 @@ git clone https://github.com/DaDoro/lknpd-py.git
 cd lknpd-py
 pip install -e ".[dev]"
 ```
+
+## Почему lknpd-py
+
+- **Только `Decimal`, без `float`.** Суммы не теряют копейки при сериализации, итог считается по уже округлённым позициям.
+- **Защита от дублей чеков.** `JsonFileIdempotencyGuard` не даёт задвоить доход при таймауте или `5xx` — при повторе клиент сначала ищет уже созданный чек в ФНС.
+- **Персистентная сессия и работа без пароля.** Токены и `device_id` сохраняются атомарно с правами `0600`, поддерживается запуск по бессрочному `refresh_token`.
+- **Строгая типизация и модели Pydantic v2.** `mypy --strict`, `py.typed`, `extra="allow"` (новые поля API не роняют разбор).
+- **Сверено с живым API ФНС.** Без несуществующих эндпоинтов и с правильными HTTP-методами (`POST /taxes/history`, `POST /taxes/payments` и др.).
 
 ## Быстрый старт
 
@@ -304,16 +329,16 @@ logging.getLogger("lknpd").setLevel(logging.DEBUG)
 ## Внедрение в проект
 
 Если подключаете библиотеку к боту, магазину или CRM, где уже ходят деньги —
-[docs/INTEGRATION.md](docs/INTEGRATION.md): порядок шагов, ловушки и чеклист
-перед деплоем.
+[docs/INTEGRATION.md](https://github.com/DaDoro/lknpd-py/blob/main/docs/INTEGRATION.md):
+порядок шагов, ловушки и чеклист перед деплоем.
 
 ## Примеры
 
 | Файл | Что показывает |
 |---|---|
-| [examples/quickstart.py](examples/quickstart.py) | Минимальный сценарий: чек и ссылка на него |
-| [examples/automation.py](examples/automation.py) | Несопровождаемый запуск: файловая сессия + защита от дублей |
-| [examples/smoke.py](examples/smoke.py) | Проверка против живого API ФНС |
+| [examples/quickstart.py](https://github.com/DaDoro/lknpd-py/blob/main/examples/quickstart.py) | Минимальный сценарий: чек и ссылка на него |
+| [examples/automation.py](https://github.com/DaDoro/lknpd-py/blob/main/examples/automation.py) | Несопровождаемый запуск: файловая сессия + защита от дублей |
+| [examples/smoke.py](https://github.com/DaDoro/lknpd-py/blob/main/examples/smoke.py) | Проверка против живого API ФНС |
 
 ---
 
@@ -362,6 +387,33 @@ python -m ruff format src tests
 
 Перепроверить в любой момент: `python examples/smoke.py` (только чтение, в
 налоговой ничего не создаёт).
+
+## Частые вопросы (FAQ)
+
+### Есть ли у «Мой налог» официальное API?
+
+Нет. Открытого REST API для самостоятельной интеграции у ФНС нет — `lknpd-py`
+работает через внутренний (неофициальный) API веб-кабинета
+[lknpd.nalog.ru](https://lknpd.nalog.ru).
+
+### Почему не подходит пароль от Госуслуг?
+
+`POST /auth/lkfl` принимает пароль от личного кабинета налогоплательщика ФНС, а
+не пароль ЕСИА. Если вы обычно входите через Госуслуги, задайте отдельный пароль
+в настройках на [lkfl2.nalog.ru](https://lkfl2.nalog.ru).
+
+### Можно ли не хранить пароль на сервере?
+
+Да. Один раз получите `refresh_token` через `api.authenticate()` и запускайте
+клиент через `LknpdClient.from_refresh_token(token)`. Токен отзывается только
+при смене пароля или выходе со всех устройств.
+
+### Что делать при таймауте во время создания чека?
+
+Передавайте `idempotency_key` (например, ID заказа в вашей системе) и подключите
+`JsonFileIdempotencyGuard`. При повторном вызове клиент проверит, не успел ли
+чек создаться в ФНС за ±5 минут: если нашёл — вернёт его, если нет — поднимет
+`LknpdDuplicateRiskError` вместо создания дубля.
 
 ## Лицензия
 
