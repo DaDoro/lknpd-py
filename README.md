@@ -1,5 +1,7 @@
 # lknpd-py
 
+![lknpd-py — асинхронный Python-клиент API ФНС «Мой налог»](https://raw.githubusercontent.com/DaDoro/lknpd-py/main/docs/assets/social-preview.png)
+
 [![PyPI](https://img.shields.io/pypi/v/lknpd-py)](https://pypi.org/project/lknpd-py/)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-indigo.svg)](https://dadoro.github.io/lknpd-py/)
 [![Python](https://img.shields.io/pypi/pyversions/lknpd-py)](https://pypi.org/project/lknpd-py/)
