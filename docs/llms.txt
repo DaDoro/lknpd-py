@@ -1,0 +1,40 @@
+# lknpd-py
+
+> Асинхронный Python-клиент неофициального API ФНС «Мой налог» (`lknpd.nalog.ru`) для автоматизации чеков самозанятых (НПД). Требуется Python 3.11+, `httpx`, `pydantic` v2.
+
+Установка из PyPI:
+
+```bash
+pip install lknpd-py
+```
+
+Основные ссылки:
+
+- PyPI: https://pypi.org/project/lknpd-py/
+- GitHub: https://github.com/DaDoro/lknpd-py
+- Документация: https://dadoro.github.io/lknpd-py/
+- Лицензия: MIT
+
+Ключевые особенности:
+
+- Только `Decimal` (передача `float` вызывает `TypeError`), итог считается по уже округлённым позициям.
+- Защита от дублей чеков (`JsonFileIdempotencyGuard`): поиск уже созданного чека за ±5 минут при повторе после таймаута или `5xx`, иначе `LknpdDuplicateRiskError`.
+- Файловое хранение сессии (`JsonFileTokenStorage`, права `0600`, атомарная запись) и запуск по бессрочному `refresh_token` (`LknpdClient.from_refresh_token`).
+- Строгая типизация (`mypy --strict`, `py.typed`), модели Pydantic v2 с `extra="allow"`.
+- Сверено с живым API ФНС `lknpd.nalog.ru` (`POST /taxes/history`, `POST /taxes/payments`, без вымышленных эндпоинтов).
+
+## Документация
+
+- [Главная](https://dadoro.github.io/lknpd-py/): обзор, установка из PyPI, минимальный пример, отличия от других клиентов.
+- [Быстрый старт](https://dadoro.github.io/lknpd-py/quickstart/): создание и аннулирование чека, `Decimal`, время операции, покупатели (физлицо / юрлицо / иностранец), несколько позиций, проверка налогов и лимита 2,4 млн ₽.
+- [Сессия и защита от дублей](https://dadoro.github.io/lknpd-py/idempotency/): `JsonFileTokenStorage`, работа без пароля через `refresh_token`, `JsonFileIdempotencyGuard`, политика повторов.
+- [Внедрение в проект](https://dadoro.github.io/lknpd-py/INTEGRATION/): подключение к Telegram-боту, интернет-магазину или CRM, Docker-тома, изоляция ошибок и чеклист перед деплоем.
+- [Справочник API](https://dadoro.github.io/lknpd-py/api/): методы `LknpdClient` (`income`, `receipt`, `user`, `tax`, `taxpayer`, `invoice`, `payment_type`), иерархия исключений, `ClientConfig`, логирование.
+- [Эндпоинты lknpd.nalog.ru](https://dadoro.github.io/lknpd-py/endpoints/): таблица сверки путей, HTTP-методов и моделей ответов с живым API ФНС, а также чего в API нет (`GET /payment-type/favorite`, `GET /invoice`).
+- [FAQ](https://dadoro.github.io/lknpd-py/faq/): официальное API, пароль от Госуслуг vs ЛК ФНС, `refresh_token`, защита от дублей, `float` vs `Decimal`, отсутствие песочницы ФНС.
+
+## Примеры
+
+- [examples/quickstart.py](https://github.com/DaDoro/lknpd-py/blob/main/examples/quickstart.py): минимальный сценарий создания и аннулирования чека.
+- [examples/automation.py](https://github.com/DaDoro/lknpd-py/blob/main/examples/automation.py): несопровождаемый запуск с файловой сессией и защитой от дублей.
+- [examples/smoke.py](https://github.com/DaDoro/lknpd-py/blob/main/examples/smoke.py): read-only проверка против живого API ФНС.

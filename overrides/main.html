@@ -31,6 +31,95 @@
   {% if page and page.canonical_url %}
     <meta property="og:url" content="{{ page.canonical_url }}">
   {% endif %}
+
+  {% if page and page.is_homepage %}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "lknpd-py",
+        "description": "Асинхронный Python-клиент неофициального API ФНС «Мой налог» (lknpd.nalog.ru): автоматизация чеков самозанятых, защита от дублей, строгий Decimal, Pydantic v2 и httpx.",
+        "url": "https://dadoro.github.io/lknpd-py/",
+        "codeRepository": "https://github.com/DaDoro/lknpd-py",
+        "downloadUrl": "https://pypi.org/project/lknpd-py/",
+        "programmingLanguage": "Python",
+        "runtimePlatform": "Python 3.11+",
+        "license": "https://opensource.org/licenses/MIT",
+        "version": "0.1.1",
+        "inLanguage": "ru",
+        "author": {
+          "@type": "Person",
+          "name": "DaDoro",
+          "url": "https://github.com/DaDoro"
+        }
+      }
+    </script>
+  {% elif page and page.file and page.file.src_path == "faq.md" %}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Есть ли у «Мой налог» официальное API?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. Открытого документированного REST API для самостоятельной интеграции у ФНС нет. Библиотека lknpd-py работает с внутренним (неофициальным) API веб-кабинета lknpd.nalog.ru."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Почему не подходит пароль от Госуслуг?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Эндпоинт POST /auth/lkfl принимает пароль от личного кабинета налогоплательщика ФНС, а не пароль ЕСИА. Если вы обычно входите через Госуслуги, задайте отдельный пароль в настройках на lkfl2.nalog.ru."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Можно ли работать на сервере без пароля?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Да. Получите бессрочный refresh_token один раз локально через api.authenticate(), а на сервере запускайте клиент через LknpdClient.from_refresh_token(token). Токен отзывается только при смене пароля или выходе из всех устройств."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как избежать двойного чека при обрыве связи или таймауте?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Передавайте стабильный idempotency_key (например, order-{payment.id}) и подключите JsonFileIdempotencyGuard. При повторе после сбоя клиент сначала ищет уже созданный чек в ФНС за ±5 минут по сумме и названию. Если чек найден — возвращает его; если нет — поднимает LknpdDuplicateRiskError вместо создания потенциального дубля."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Почему lknpd-py не принимает float в сумме?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Потому что двоичный float искажает десятичные дроби (Decimal(0.1) даёт 0.10000000000000000555…). Передавайте Decimal(\"1500.50\"), строку \"1500.50\" или целое int. Если сумма пришла из JSON платёжного провайдера, оборачивайте через Decimal(str(value))."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Есть ли тестовый контур (песочница) у ФНС?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. Каждый успешный вызов api.income.create() создаёт настоящий чек в базе налоговой. На стейджинге отключайте отправку чеков флагом, а тестовые чеки сразу аннулируйте через api.income.cancel(uuid, CancelComment.MISTAKE)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Как подключить библиотеку к Telegram-боту или интернет-магазину?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Подробная инструкция с архитектурой, настройкой томов Docker, изоляцией ошибок и чеклистом перед деплоем — в разделе Внедрение в проект (https://dadoro.github.io/lknpd-py/INTEGRATION/)."
+            }
+          }
+        ]
+      }
+    </script>
+  {% endif %}
 {% endblock %}
 
 {% block footer %}
