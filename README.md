@@ -1,6 +1,7 @@
 # lknpd-py
 
 [![PyPI](https://img.shields.io/pypi/v/lknpd-py)](https://pypi.org/project/lknpd-py/)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-indigo.svg)](https://dadoro.github.io/lknpd-py/)
 [![Python](https://img.shields.io/pypi/pyversions/lknpd-py)](https://pypi.org/project/lknpd-py/)
 [![CI](https://github.com/DaDoro/lknpd-py/actions/workflows/ci.yml/badge.svg)](https://github.com/DaDoro/lknpd-py/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/DaDoro/lknpd-py/blob/main/LICENSE)
@@ -326,6 +327,12 @@ logging.getLogger("lknpd").setLevel(logging.DEBUG)
 
 ---
 
+## Документация
+
+Полная документация: **[dadoro.github.io/lknpd-py](https://dadoro.github.io/lknpd-py/)**
+(быстрый старт, защита от дублей, внедрение в бота/магазин/CRM, справочник API,
+эндпоинты `lknpd.nalog.ru`, FAQ).
+
 ## Внедрение в проект
 
 Если подключаете библиотеку к боту, магазину или CRM, где уже ходят деньги —
@@ -345,7 +352,7 @@ logging.getLogger("lknpd").setLevel(logging.DEBUG)
 ## Разработка
 
 ```bash
-python -m pytest -q            # 148 тестов, без обращений к сети
+python -m pytest -q            # 157 тестов, без обращений к сети
 python -m mypy                 # strict
 python -m ruff check src tests
 python -m ruff format src tests

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dadoro.github.io/lknpd-py/sitemap.xml

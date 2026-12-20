@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block htmltitle %}
+  {% if page and page.meta and page.meta.title %}
+    <title>{{ page.meta.title }}</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
+{% block site_meta %}
+  {{ super() }}
+  {% if page and page.meta and page.meta.title %}
+    <meta property="og:title" content="{{ page.meta.title }}">
+  {% elif page and page.title %}
+    <meta property="og:title" content="{{ page.title }} — {{ config.site_name }}">
+  {% else %}
+    <meta property="og:title" content="{{ config.site_name }}">
+  {% endif %}
+  {% if page and page.meta and page.meta.description %}
+    <meta property="og:description" content="{{ page.meta.description }}">
+  {% elif config.site_description %}
+    <meta property="og:description" content="{{ config.site_description }}">
+  {% endif %}
+  <meta property="og:type" content="website">
+  {% if page and page.canonical_url %}
+    <meta property="og:url" content="{{ page.canonical_url }}">
+  {% endif %}
+{% endblock %}
+
+{% block footer %}
+  {{ super() }}
+  <button type="button" class="lknpd-top-btn" id="lknpd-top-btn" aria-label="Вернуться наверх">
+    &#8593; Наверх
+  </button>
+  <script>
+    (function () {
+      var btn = document.getElementById("lknpd-top-btn");
+      if (!btn) return;
+      function toggle() {
+        btn.classList.toggle("is-visible", window.scrollY > 300);
+      }
+      window.addEventListener("scroll", toggle, { passive: true });
+      btn.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      toggle();
+    })();
+  </script>
+{% endblock %}
